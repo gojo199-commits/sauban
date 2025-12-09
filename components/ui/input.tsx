@@ -1,37 +1,25 @@
-import * as React from 'react'
-import { cn } from '@/lib/utils'
+import * as React from "react"
 
-export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-    label?: string
-    error?: string
-}
+import { cn } from "@/lib/utils"
+
+export interface InputProps
+    extends React.InputHTMLAttributes<HTMLInputElement> { }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
-    ({ className, label, error, type, ...props }, ref) => {
+    ({ className, type, ...props }, ref) => {
         return (
-            <div className="w-full">
-                {label && (
-                    <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                        {label}
-                    </label>
+            <input
+                type={type}
+                className={cn(
+                    "flex h-11 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 transition-all duration-200 hover:bg-white/10",
+                    className
                 )}
-                <input
-                    type={type}
-                    className={cn(
-                        'flex h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 transition-colors duration-200',
-                        'focus:outline-none focus:ring-2 focus:ring-slate-400 focus:border-transparent',
-                        'disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-slate-50',
-                        error && 'border-red-500 focus:ring-red-400',
-                        className
-                    )}
-                    ref={ref}
-                    {...props}
-                />
-                {error && <p className="mt-1 text-sm text-red-500">{error}</p>}
-            </div>
+                ref={ref}
+                {...props}
+            />
         )
     }
 )
-Input.displayName = 'Input'
+Input.displayName = "Input"
 
 export { Input }

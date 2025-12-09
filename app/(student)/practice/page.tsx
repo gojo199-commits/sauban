@@ -1,303 +1,364 @@
 'use client'
 
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import Link from 'next/link'
+import { Loader2, ChevronLeft, CheckCircle, XCircle, ArrowLeft, BookOpen, Trophy, RotateCcw } from 'lucide-react'
+import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { QuestionCard } from '@/components/QuestionCard'
-import {
-    Filter,
-    Loader2,
-    ChevronRight,
-    BookOpen,
-    RefreshCw
-} from 'lucide-react'
 
-interface Topic {
-    id: string
-    name: string
-    category: string
-    questionCount: number
-}
-
+interface Topic { id: string; name: string; questionCount: number }
 interface Question {
     id: string
     content: string
     options: string[]
-    correctAnswer: string
-    explanation: string | null
     difficulty: string
     topic: { name: string }
+    progress?: { remaining: number; total: number; completed: number }
+}
+interface CompletedResponse {
+    completed: true
+    totalQuestions: number
+    correctlyAnswered: number
+    message: string
 }
 
 export default function PracticePage() {
     const { status } = useSession()
     const router = useRouter()
     const [topics, setTopics] = useState<Topic[]>([])
-    const [questions, setQuestions] = useState<Question[]>([])
-    const [selectedTopic, setSelectedTopic] = useState<string>('')
-    const [selectedDifficulty, setSelectedDifficulty] = useState<string>('')
-    const [currentIndex, setCurrentIndex] = useState(0)
     const [isLoading, setIsLoading] = useState(true)
-    const [answeredQuestions, setAnsweredQuestions] = useState<Set<string>>(new Set())
+    const [error, setError] = useState<string | null>(null)
+    const [selectedTopic, setSelectedTopic] = useState<string | null>(null)
+    const [selectedTopicName, setSelectedTopicName] = useState<string>('')
+    const [question, setQuestion] = useState<Question | null>(null)
+    const [completedData, setCompletedData] = useState<CompletedResponse | null>(null)
+    const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null)
+    const [showResult, setShowResult] = useState(false)
+    const [isCorrect, setIsCorrect] = useState(false)
+    const [explanation, setExplanation] = useState('')
+    const [startTime, setStartTime] = useState<number>(0)
+    const [isSubmitting, setIsSubmitting] = useState(false)
 
-    useEffect(() => {
-        if (status === 'unauthenticated') {
-            router.push('/login')
-        }
-    }, [status, router])
+    useEffect(() => { if (status === 'unauthenticated') router.push('/login') }, [status, router])
 
     useEffect(() => {
         async function fetchTopics() {
             try {
                 const res = await fetch('/api/topics')
-                if (res.ok) {
-                    const data = await res.json()
-                    setTopics(data)
-                }
-            } catch (error) {
-                console.error('Failed to fetch topics:', error)
+                if (!res.ok) throw new Error('Failed to fetch topics')
+                setTopics(await res.json())
+            } catch (e) {
+                console.error(e)
+                setError(e instanceof Error ? e.message : 'Failed to load topics')
+            } finally {
+                setIsLoading(false)
             }
         }
-
-        if (status === 'authenticated') {
-            fetchTopics()
-        }
+        if (status === 'authenticated') fetchTopics()
     }, [status])
 
-    const fetchQuestions = useCallback(async () => {
-        setIsLoading(true)
+    const fetchQuestion = async (topicId: string, topicName?: string) => {
+        setSelectedTopic(topicId)
+        if (topicName) setSelectedTopicName(topicName)
+        setQuestion(null)
+        setCompletedData(null)
+        setSelectedAnswer(null)
+        setShowResult(false)
+        setError(null)
         try {
-            const params = new URLSearchParams()
-            if (selectedTopic) params.set('topicId', selectedTopic)
-            if (selectedDifficulty) params.set('difficulty', selectedDifficulty)
-            params.set('limit', '20')
+            const res = await fetch(`/api/questions/random?topicId=${topicId}`)
+            const data = await res.json()
 
-            const res = await fetch(`/api/questions?${params}`)
-            if (res.ok) {
-                const data = await res.json()
-                setQuestions(data)
-                setCurrentIndex(0)
-                setAnsweredQuestions(new Set())
+            if (data.completed) {
+                // All questions completed for this topic
+                setCompletedData(data)
+            } else if (data.error) {
+                throw new Error(data.error)
+            } else {
+                setQuestion(data)
+                setStartTime(Date.now())
             }
-        } catch (error) {
-            console.error('Failed to fetch questions:', error)
-        } finally {
-            setIsLoading(false)
+        } catch (e) {
+            console.error(e)
+            setError(e instanceof Error ? e.message : 'Failed to load question')
         }
-    }, [selectedTopic, selectedDifficulty])
+    }
 
-    useEffect(() => {
-        if (status === 'authenticated') {
-            fetchQuestions()
-        }
-    }, [status, fetchQuestions])
-
-    const handleSubmitAnswer = async (questionId: string, answer: string, timeTaken: number) => {
+    const submitAnswer = async () => {
+        if (!selectedAnswer || !question) return
+        setIsSubmitting(true)
         try {
-            await fetch('/api/questions/attempt', {
+            const res = await fetch('/api/questions/attempt', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ questionId, answer, timeTaken }),
+                body: JSON.stringify({ questionId: question.id, answer: selectedAnswer, timeTaken: Math.round((Date.now() - startTime) / 1000) }),
             })
-            setAnsweredQuestions(prev => new Set(prev).add(questionId))
-        } catch (error) {
-            console.error('Failed to submit answer:', error)
-        }
+            if (res.ok) {
+                const data = await res.json()
+                setIsCorrect(data.isCorrect)
+                setExplanation(data.explanation || '')
+                setShowResult(true)
+            }
+        } catch (e) { console.error(e) }
+        finally { setIsSubmitting(false) }
     }
 
-    const handleNextQuestion = () => {
-        if (currentIndex < questions.length - 1) {
-            setCurrentIndex(currentIndex + 1)
-        }
-    }
-
-    const currentQuestion = questions[currentIndex]
-    const progress = questions.length > 0 ? ((answeredQuestions.size / questions.length) * 100) : 0
-
-    if (status === 'loading') {
+    if (status === 'loading' || isLoading) {
         return (
-            <div className="flex items-center justify-center min-h-[60vh]">
-                <Loader2 className="h-8 w-8 animate-spin text-slate-600" />
+            <div className="min-h-screen flex items-center justify-center">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
         )
     }
 
-    return (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            {/* Header */}
-            <div className="mb-8">
-                <h1 className="text-3xl font-bold text-slate-900">Practice Questions</h1>
-                <p className="text-slate-600 mt-1">
-                    Filter by topic and difficulty to focus your practice
-                </p>
-            </div>
-
-            {/* Filters */}
-            <Card className="mb-8">
-                <CardContent className="p-6">
-                    <div className="flex flex-wrap items-center gap-4">
-                        <div className="flex items-center gap-2">
-                            <Filter className="h-5 w-5 text-slate-500" />
-                            <span className="text-sm font-medium text-slate-700">Filters:</span>
-                        </div>
-
-                        <select
-                            value={selectedTopic}
-                            onChange={(e) => setSelectedTopic(e.target.value)}
-                            className="h-10 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
-                        >
-                            <option value="">All Topics</option>
-                            {topics.map((topic) => (
-                                <option key={topic.id} value={topic.id}>
-                                    {topic.name} ({topic.questionCount})
-                                </option>
-                            ))}
-                        </select>
-
-                        <div className="flex gap-2">
-                            {['', 'EASY', 'MEDIUM', 'HARD'].map((diff) => (
-                                <button
-                                    key={diff}
-                                    onClick={() => setSelectedDifficulty(diff)}
-                                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${selectedDifficulty === diff
-                                            ? 'bg-slate-800 text-white'
-                                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                                        }`}
-                                >
-                                    {diff || 'All'}
-                                </button>
-                            ))}
-                        </div>
-
-                        <Button
-                            variant="secondary"
-                            size="sm"
-                            onClick={fetchQuestions}
-                            className="ml-auto"
-                        >
-                            <RefreshCw className="h-4 w-4 mr-2" />
-                            Refresh
-                        </Button>
-                    </div>
-                </CardContent>
-            </Card>
-
-            {/* Progress Bar */}
-            {questions.length > 0 && (
-                <div className="mb-8">
-                    <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm font-medium text-slate-700">
-                            Question {currentIndex + 1} of {questions.length}
-                        </span>
-                        <span className="text-sm text-slate-500">
-                            {answeredQuestions.size} answered
-                        </span>
-                    </div>
-                    <div className="h-2 bg-slate-200 rounded-full overflow-hidden">
-                        <div
-                            className="h-full bg-slate-800 transition-all duration-500"
-                            style={{ width: `${progress}%` }}
-                        />
-                    </div>
+    // Topic selection view
+    if (!selectedTopic) {
+        return (
+            <div className="min-h-screen py-8 px-4 relative overflow-hidden">
+                {/* Background Effects */}
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full z-0 pointer-events-none">
+                    <div className="absolute top-20 left-20 w-96 h-96 bg-purple-500/20 rounded-full mix-blend-screen filter blur-[100px] animate-blob" />
+                    <div className="absolute bottom-20 right-20 w-96 h-96 bg-blue-500/20 rounded-full mix-blend-screen filter blur-[100px] animate-blob animation-delay-2000" />
                 </div>
-            )}
 
-            {/* Question Area */}
-            {isLoading ? (
-                <div className="flex items-center justify-center py-20">
-                    <Loader2 className="h-8 w-8 animate-spin text-slate-600" />
-                </div>
-            ) : questions.length === 0 ? (
-                <Card>
-                    <CardContent className="p-12 text-center">
-                        <BookOpen className="h-16 w-16 text-slate-300 mx-auto mb-4" />
-                        <h3 className="text-lg font-medium text-slate-900 mb-2">
-                            No questions available
-                        </h3>
-                        <p className="text-slate-600">
-                            Try adjusting your filters or check back later for new questions.
-                        </p>
-                    </CardContent>
-                </Card>
-            ) : currentQuestion ? (
-                <div className="max-w-3xl mx-auto">
-                    <QuestionCard
-                        key={currentQuestion.id}
-                        question={currentQuestion}
-                        onSubmit={handleSubmitAnswer}
-                    />
-
-                    {answeredQuestions.has(currentQuestion.id) && currentIndex < questions.length - 1 && (
-                        <div className="mt-6 flex justify-end">
-                            <Button onClick={handleNextQuestion}>
-                                Next Question
-                                <ChevronRight className="ml-2 h-5 w-5" />
+                <div className="max-w-4xl mx-auto relative z-10">
+                    <div className="flex items-center gap-4 mb-8">
+                        <Link href="/dashboard">
+                            <Button variant="ghost" size="sm" className="gap-2">
+                                <ArrowLeft className="h-4 w-4" /> Back
                             </Button>
-                        </div>
-                    )}
+                        </Link>
+                    </div>
 
-                    {answeredQuestions.has(currentQuestion.id) && currentIndex === questions.length - 1 && (
-                        <Card className="mt-6 bg-emerald-50 border-emerald-200">
+                    <div className="text-center mb-12">
+                        <h1 className="text-3xl md:text-4xl font-bold text-white mb-3">Practice Questions</h1>
+                        <p className="text-gray-400">Choose a topic to start practicing</p>
+                    </div>
+
+                    {error ? (
+                        <Card className="border-red-500/20 bg-red-500/5 max-w-md mx-auto">
                             <CardContent className="p-6 text-center">
-                                <h3 className="text-lg font-semibold text-emerald-900 mb-2">
-                                    🎉 Session Complete!
-                                </h3>
-                                <p className="text-emerald-700 mb-4">
-                                    You&apos;ve completed all questions in this set.
-                                </p>
-                                <Button onClick={fetchQuestions} variant="secondary">
-                                    <RefreshCw className="mr-2 h-4 w-4" />
-                                    Load More Questions
-                                </Button>
+                                <XCircle className="h-12 w-12 text-red-400 mx-auto mb-4" />
+                                <p className="text-red-400 mb-4">{error}</p>
+                                <Button onClick={() => window.location.reload()}>Try Again</Button>
                             </CardContent>
                         </Card>
-                    )}
-                </div>
-            ) : null}
-
-            {/* Question Navigation */}
-            {questions.length > 0 && (
-                <Card className="mt-8">
-                    <CardHeader>
-                        <CardTitle className="text-base font-medium">Question Navigator</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="flex flex-wrap gap-2">
-                            {questions.map((q, index) => (
-                                <button
-                                    key={q.id}
-                                    onClick={() => setCurrentIndex(index)}
-                                    className={`w-10 h-10 rounded-lg text-sm font-medium transition-all ${index === currentIndex
-                                            ? 'bg-slate-800 text-white'
-                                            : answeredQuestions.has(q.id)
-                                                ? 'bg-emerald-100 text-emerald-700'
-                                                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                                        }`}
+                    ) : topics.length === 0 ? (
+                        <Card className="border-white/10 bg-white/5 max-w-md mx-auto">
+                            <CardContent className="p-8 text-center">
+                                <BookOpen className="h-12 w-12 text-gray-500 mx-auto mb-4 opacity-50" />
+                                <p className="text-gray-400">No topics available yet.</p>
+                                <p className="text-sm text-gray-500 mt-2">Please seed the database with topics and questions.</p>
+                            </CardContent>
+                        </Card>
+                    ) : (
+                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                            {topics.map((topic) => (
+                                <Card
+                                    key={topic.id}
+                                    className="border-white/10 bg-white/5 backdrop-blur-sm hover:bg-white/10 cursor-pointer transition-all hover:-translate-y-1"
+                                    onClick={() => fetchQuestion(topic.id, topic.name)}
                                 >
-                                    {index + 1}
-                                </button>
+                                    <CardContent className="p-6">
+                                        <h3 className="font-semibold text-white mb-2">{topic.name}</h3>
+                                        <p className="text-sm text-gray-400">{topic.questionCount} questions</p>
+                                    </CardContent>
+                                </Card>
                             ))}
                         </div>
-                        <div className="flex items-center gap-4 mt-4 text-sm text-slate-600">
-                            <div className="flex items-center gap-2">
-                                <div className="w-4 h-4 rounded bg-slate-800" />
-                                <span>Current</span>
+                    )}
+                </div>
+            </div>
+        )
+    }
+
+    // Completion view
+    if (completedData) {
+        return (
+            <div className="min-h-screen py-8 px-4 relative overflow-hidden">
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full z-0 pointer-events-none">
+                    <div className="absolute top-20 left-20 w-96 h-96 bg-emerald-500/20 rounded-full mix-blend-screen filter blur-[100px] animate-blob" />
+                    <div className="absolute bottom-20 right-20 w-96 h-96 bg-green-500/20 rounded-full mix-blend-screen filter blur-[100px] animate-blob animation-delay-2000" />
+                </div>
+
+                <div className="max-w-lg mx-auto relative z-10">
+                    <button
+                        onClick={() => { setSelectedTopic(null); setCompletedData(null) }}
+                        className="flex items-center gap-2 text-gray-400 hover:text-white mb-6 transition-colors"
+                    >
+                        <ChevronLeft className="h-4 w-4" /> Back to topics
+                    </button>
+
+                    <Card className="border-emerald-500/20 bg-emerald-500/5 backdrop-blur-md">
+                        <CardContent className="p-8 text-center">
+                            <div className="w-20 h-20 rounded-full bg-gradient-to-br from-emerald-500 to-green-500 flex items-center justify-center mx-auto mb-6 shadow-lg shadow-emerald-500/30">
+                                <Trophy className="h-10 w-10 text-white" />
                             </div>
-                            <div className="flex items-center gap-2">
-                                <div className="w-4 h-4 rounded bg-emerald-100" />
-                                <span>Answered</span>
+                            <h2 className="text-2xl font-bold text-white mb-2">Topic Completed!</h2>
+                            <p className="text-gray-400 mb-6">{selectedTopicName}</p>
+
+                            <div className="bg-white/5 rounded-xl p-4 mb-6">
+                                <div className="text-3xl font-bold text-emerald-400 mb-1">
+                                    {completedData.correctlyAnswered}/{completedData.totalQuestions}
+                                </div>
+                                <p className="text-sm text-gray-400">Questions Mastered</p>
                             </div>
-                            <div className="flex items-center gap-2">
-                                <div className="w-4 h-4 rounded bg-slate-100" />
-                                <span>Unanswered</span>
+
+                            <p className="text-gray-300 mb-8">{completedData.message}</p>
+
+                            <div className="flex flex-col gap-3">
+                                <Button
+                                    onClick={() => { setSelectedTopic(null); setCompletedData(null) }}
+                                    className="w-full"
+                                >
+                                    Practice Another Topic
+                                </Button>
+                                <Link href="/dashboard">
+                                    <Button variant="ghost" className="w-full">
+                                        Back to Dashboard
+                                    </Button>
+                                </Link>
                             </div>
-                        </div>
-                    </CardContent>
-                </Card>
-            )}
+                        </CardContent>
+                    </Card>
+                </div>
+            </div>
+        )
+    }
+
+    // Question view
+    return (
+        <div className="min-h-screen py-8 px-4 relative overflow-hidden">
+            {/* Background Effects */}
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full z-0 pointer-events-none">
+                <div className="absolute top-20 left-20 w-96 h-96 bg-purple-500/20 rounded-full mix-blend-screen filter blur-[100px] animate-blob" />
+            </div>
+
+            <div className="max-w-2xl mx-auto relative z-10">
+                <button
+                    onClick={() => { setSelectedTopic(null); setQuestion(null); setError(null) }}
+                    className="flex items-center gap-2 text-gray-400 hover:text-white mb-6 transition-colors"
+                >
+                    <ChevronLeft className="h-4 w-4" /> Back to topics
+                </button>
+
+                {error ? (
+                    <Card className="border-red-500/20 bg-red-500/5">
+                        <CardContent className="p-8 text-center">
+                            <XCircle className="h-12 w-12 text-red-400 mx-auto mb-4" />
+                            <p className="text-red-400 mb-4">{error}</p>
+                            <Button onClick={() => fetchQuestion(selectedTopic)}>Try Another Question</Button>
+                        </CardContent>
+                    </Card>
+                ) : !question ? (
+                    <div className="text-center py-20">
+                        <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto" />
+                    </div>
+                ) : (
+                    <Card className="border-white/10 bg-white/5 backdrop-blur-md">
+                        <CardContent className="p-8">
+                            {/* Progress bar */}
+                            {question.progress && (
+                                <div className="mb-6">
+                                    <div className="flex justify-between text-sm text-gray-400 mb-2">
+                                        <span>{question.progress.completed} of {question.progress.total} completed</span>
+                                        <span>{question.progress.remaining} remaining</span>
+                                    </div>
+                                    <div className="h-2 bg-white/10 rounded-full overflow-hidden">
+                                        <div
+                                            className="h-full bg-gradient-to-r from-purple-500 to-pink-500 rounded-full transition-all duration-500"
+                                            style={{ width: `${(question.progress.completed / question.progress.total) * 100}%` }}
+                                        />
+                                    </div>
+                                </div>
+                            )}
+
+                            <div className="flex items-center justify-between mb-6">
+                                <span className="text-sm text-gray-400">{question.topic.name}</span>
+                                <Badge
+                                    variant={
+                                        question.difficulty === 'EASY' ? 'default' :
+                                            question.difficulty === 'MEDIUM' ? 'secondary' : 'destructive'
+                                    }
+                                >
+                                    {question.difficulty}
+                                </Badge>
+                            </div>
+
+                            <h2 className="text-xl font-medium text-white mb-8">{question.content}</h2>
+
+                            <div className="space-y-3 mb-8">
+                                {question.options.map((option, i) => {
+                                    const isSelected = selectedAnswer === option
+                                    let borderColor = 'border-white/10'
+                                    let bgColor = 'bg-white/5'
+
+                                    if (showResult && isSelected) {
+                                        borderColor = isCorrect ? 'border-emerald-500/50' : 'border-red-500/50'
+                                        bgColor = isCorrect ? 'bg-emerald-500/10' : 'bg-red-500/10'
+                                    } else if (isSelected) {
+                                        borderColor = 'border-primary/50'
+                                        bgColor = 'bg-primary/10'
+                                    }
+
+                                    return (
+                                        <button
+                                            key={option}
+                                            onClick={() => !showResult && setSelectedAnswer(option)}
+                                            disabled={showResult}
+                                            className={`w-full p-4 rounded-xl border ${borderColor} ${bgColor} text-left transition-all flex items-center gap-4 hover:bg-white/10 disabled:hover:bg-transparent`}
+                                        >
+                                            <span className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-sm font-medium text-white">
+                                                {String.fromCharCode(65 + i)}
+                                            </span>
+                                            <span className="text-white">{option}</span>
+                                        </button>
+                                    )
+                                })}
+                            </div>
+
+                            {showResult && (
+                                <div className={`p-4 rounded-xl mb-6 ${isCorrect ? 'bg-emerald-500/10 border border-emerald-500/20' : 'bg-red-500/10 border border-red-500/20'}`}>
+                                    <div className="flex items-center gap-2 mb-2">
+                                        {isCorrect ? (
+                                            <>
+                                                <CheckCircle className="h-5 w-5 text-emerald-400" />
+                                                <span className="font-medium text-emerald-400">Correct!</span>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <XCircle className="h-5 w-5 text-red-400" />
+                                                <span className="font-medium text-red-400">Incorrect</span>
+                                            </>
+                                        )}
+                                    </div>
+                                    {explanation && <p className="text-sm text-gray-400">{explanation}</p>}
+                                </div>
+                            )}
+
+                            {!showResult ? (
+                                <Button
+                                    onClick={submitAnswer}
+                                    disabled={!selectedAnswer || isSubmitting}
+                                    className="w-full py-6"
+                                >
+                                    {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Submit Answer'}
+                                </Button>
+                            ) : (
+                                <Button
+                                    onClick={() => fetchQuestion(selectedTopic)}
+                                    className="w-full py-6"
+                                >
+                                    Next Question
+                                </Button>
+                            )}
+                        </CardContent>
+                    </Card>
+                )}
+            </div>
         </div>
     )
 }

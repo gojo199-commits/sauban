@@ -13,7 +13,7 @@ export async function calculateMatchScore(
     job: JobPosting
 ): Promise<number> {
     let score = 0
-    let weights = {
+    const weights = {
         cgpa: 0.25,
         skills: 0.35,
         performance: 0.40,
@@ -22,22 +22,23 @@ export async function calculateMatchScore(
     // CGPA Score (25%)
     if (student.cgpa) {
         if (student.cgpa >= job.minCGPA) {
-            // Scale from 0.7 to 1.0 based on how much above minimum
             const cgpaAboveMin = student.cgpa - job.minCGPA
             const maxAbove = 10 - job.minCGPA
             const cgpaScore = 0.7 + (0.3 * (cgpaAboveMin / maxAbove))
             score += weights.cgpa * Math.min(cgpaScore, 1)
         } else {
-            // Penalize if below minimum
             const cgpaRatio = student.cgpa / job.minCGPA
             score += weights.cgpa * cgpaRatio * 0.5
         }
     }
 
     // Skills Match Score (35%)
-    if (student.skills && student.skills.length > 0 && job.requiredSkills.length > 0) {
-        const studentSkillsLower = student.skills.map(s => s.toLowerCase())
-        const requiredSkillsLower = job.requiredSkills.map(s => s.toLowerCase())
+    const studentSkills = student.skills || []
+    const requiredSkills = job.requiredSkills || []
+
+    if (studentSkills.length > 0 && requiredSkills.length > 0) {
+        const studentSkillsLower = studentSkills.map(s => s.toLowerCase())
+        const requiredSkillsLower = requiredSkills.map(s => s.toLowerCase())
 
         let matchedSkills = 0
         for (const skill of requiredSkillsLower) {
@@ -46,7 +47,7 @@ export async function calculateMatchScore(
             }
         }
 
-        const skillsScore = matchedSkills / job.requiredSkills.length
+        const skillsScore = matchedSkills / requiredSkills.length
         score += weights.skills * skillsScore
     }
 
@@ -56,8 +57,7 @@ export async function calculateMatchScore(
         const correctAttempts = student.attempts.filter(a => a.isCorrect).length
         const accuracy = correctAttempts / totalAttempts
 
-        // Also consider topic relevance based on job skills
-        const jobSkillsLower = job.requiredSkills.map(s => s.toLowerCase())
+        const jobSkillsLower = requiredSkills.map(s => s.toLowerCase())
         let relevantAttempts = 0
         let relevantCorrect = 0
 
@@ -75,10 +75,8 @@ export async function calculateMatchScore(
             }
         }
 
-        // Base performance score on overall accuracy
         let performanceScore = accuracy * 0.6
 
-        // Add bonus for relevant topic performance
         if (relevantAttempts > 0) {
             const relevantAccuracy = relevantCorrect / relevantAttempts
             performanceScore += relevantAccuracy * 0.4
@@ -86,7 +84,6 @@ export async function calculateMatchScore(
             performanceScore += accuracy * 0.4
         }
 
-        // Bonus for having more attempts (up to 50 attempts)
         const attemptBonus = Math.min(totalAttempts / 50, 1) * 0.1
         performanceScore = Math.min(performanceScore + attemptBonus, 1)
 

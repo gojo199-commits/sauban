@@ -79,22 +79,22 @@ export default function PerformancePage() {
 
     if (status === 'loading' || isLoading) {
         return (
-            <div className="flex items-center justify-center min-h-[60vh]">
-                <Loader2 className="h-8 w-8 animate-spin text-slate-600" />
+            <div className="flex items-center justify-center min-h-screen">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
         )
     }
 
     if (!data || data.summary.totalAttempts === 0) {
         return (
-            <div className="max-w-7xl mx-auto px-4 py-8">
-                <Card>
+            <div className="min-h-screen flex items-center justify-center px-4">
+                <Card className="max-w-md w-full border-white/10 bg-white/5 backdrop-blur-md">
                     <CardContent className="p-12 text-center">
-                        <BookOpen className="h-16 w-16 text-slate-300 mx-auto mb-4" />
-                        <h3 className="text-lg font-medium text-slate-900 mb-2">
+                        <BookOpen className="h-16 w-16 text-gray-500 mx-auto mb-4 opacity-50" />
+                        <h3 className="text-lg font-medium text-white mb-2">
                             No performance data yet
                         </h3>
-                        <p className="text-slate-600 mb-6">
+                        <p className="text-gray-400 mb-6">
                             Start practicing questions to see your performance analytics here.
                         </p>
                         <Link href="/practice">
@@ -107,185 +107,193 @@ export default function PerformancePage() {
     }
 
     return (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            {/* Header */}
-            <div className="mb-8">
-                <h1 className="text-3xl font-bold text-slate-900">Performance Analytics</h1>
-                <p className="text-slate-600 mt-1">
-                    Track your progress and identify areas for improvement
-                </p>
+        <div className="min-h-screen py-8 px-4 relative overflow-hidden">
+            {/* Background Effects */}
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full z-0 pointer-events-none">
+                <div className="absolute top-20 left-20 w-96 h-96 bg-purple-500/20 rounded-full mix-blend-screen filter blur-[100px] animate-blob" />
+                <div className="absolute bottom-20 right-20 w-96 h-96 bg-blue-500/20 rounded-full mix-blend-screen filter blur-[100px] animate-blob animation-delay-2000" />
             </div>
 
-            {/* Summary Stats */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-                <StatsCard
-                    title="Total Attempts"
-                    value={data.summary.totalAttempts}
-                    icon={BookOpen}
-                />
-                <StatsCard
-                    title="Overall Accuracy"
-                    value={`${data.summary.overallAccuracy}%`}
-                    icon={Target}
-                />
-                <StatsCard
-                    title="Correct Answers"
-                    value={data.summary.totalCorrect}
-                    icon={CheckCircle}
-                />
-                <StatsCard
-                    title="Avg. Time"
-                    value={`${data.summary.averageTime}s`}
-                    icon={Clock}
-                />
-            </div>
+            <div className="max-w-7xl mx-auto relative z-10">
+                {/* Header */}
+                <div className="mb-12">
+                    <h1 className="text-3xl font-bold text-white">Performance Analytics</h1>
+                    <p className="text-gray-400 mt-1">
+                        Track your progress and identify areas for improvement
+                    </p>
+                </div>
 
-            {/* Charts Row */}
-            <div className="grid lg:grid-cols-2 gap-8 mb-8">
-                <PerformanceChart
-                    data={data.performanceData}
-                    title="Performance Trend (Last 30 Days)"
-                />
-                <AccuracyPieChart
-                    correct={data.summary.totalCorrect}
-                    incorrect={data.summary.totalIncorrect}
-                />
-            </div>
+                {/* Summary Stats */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+                    <StatsCard
+                        title="Total Attempts"
+                        value={data.summary.totalAttempts}
+                        icon={BookOpen}
+                    />
+                    <StatsCard
+                        title="Overall Accuracy"
+                        value={`${data.summary.overallAccuracy}%`}
+                        icon={Target}
+                    />
+                    <StatsCard
+                        title="Correct Answers"
+                        value={data.summary.totalCorrect}
+                        icon={CheckCircle}
+                    />
+                    <StatsCard
+                        title="Avg. Time"
+                        value={`${data.summary.averageTime}s`}
+                        icon={Clock}
+                    />
+                </div>
 
-            {/* Topic Performance */}
-            <div className="mb-8">
-                <TopicAccuracyChart
-                    data={data.topicPerformance}
-                    title="Topic-wise Performance"
-                />
-            </div>
+                {/* Charts Row */}
+                <div className="grid lg:grid-cols-2 gap-8 mb-8">
+                    <PerformanceChart
+                        data={data.performanceData}
+                        title="Performance Trend (Last 30 Days)"
+                    />
+                    <AccuracyPieChart
+                        correct={data.summary.totalCorrect}
+                        incorrect={data.summary.totalIncorrect}
+                    />
+                </div>
 
-            {/* Detailed Topic Table */}
-            <Card>
-                <CardHeader>
-                    <CardTitle className="text-base font-medium">Detailed Topic Breakdown</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <div className="overflow-x-auto">
-                        <table className="w-full">
-                            <thead>
-                                <tr className="border-b border-slate-200">
-                                    <th className="text-left py-3 px-4 text-sm font-medium text-slate-600">Topic</th>
-                                    <th className="text-center py-3 px-4 text-sm font-medium text-slate-600">Attempted</th>
-                                    <th className="text-center py-3 px-4 text-sm font-medium text-slate-600">Accuracy</th>
-                                    <th className="text-center py-3 px-4 text-sm font-medium text-slate-600">Status</th>
-                                    <th className="text-right py-3 px-4 text-sm font-medium text-slate-600">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {data.topicPerformance.map((topic, index) => (
-                                    <tr key={index} className="border-b border-slate-100 hover:bg-slate-50">
-                                        <td className="py-4 px-4">
-                                            <div className="flex items-center gap-3">
-                                                <div className="p-2 bg-slate-100 rounded-lg">
-                                                    <BookOpen className="h-4 w-4 text-slate-600" />
+                {/* Topic Performance */}
+                <div className="mb-8">
+                    <TopicAccuracyChart
+                        data={data.topicPerformance}
+                        title="Topic-wise Performance"
+                    />
+                </div>
+
+                {/* Detailed Topic Table */}
+                <Card className="border-white/10 bg-white/5 backdrop-blur-md">
+                    <CardHeader>
+                        <CardTitle className="text-base font-medium text-white">Detailed Topic Breakdown</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="overflow-x-auto">
+                            <table className="w-full">
+                                <thead>
+                                    <tr className="border-b border-white/10">
+                                        <th className="text-left py-3 px-4 text-sm font-medium text-gray-400">Topic</th>
+                                        <th className="text-center py-3 px-4 text-sm font-medium text-gray-400">Attempted</th>
+                                        <th className="text-center py-3 px-4 text-sm font-medium text-gray-400">Accuracy</th>
+                                        <th className="text-center py-3 px-4 text-sm font-medium text-gray-400">Status</th>
+                                        <th className="text-right py-3 px-4 text-sm font-medium text-gray-400">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {data.topicPerformance.map((topic, index) => (
+                                        <tr key={index} className="border-b border-white/5 hover:bg-white/5 transition-colors">
+                                            <td className="py-4 px-4">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="p-2 bg-white/10 rounded-lg">
+                                                        <BookOpen className="h-4 w-4 text-gray-300" />
+                                                    </div>
+                                                    <span className="font-medium text-white">{topic.topic}</span>
                                                 </div>
-                                                <span className="font-medium text-slate-900">{topic.topic}</span>
-                                            </div>
-                                        </td>
-                                        <td className="py-4 px-4 text-center text-slate-600">
-                                            {topic.attempted}
-                                        </td>
-                                        <td className="py-4 px-4">
-                                            <div className="flex items-center justify-center gap-2">
-                                                <div className="w-24 h-2 bg-slate-200 rounded-full overflow-hidden">
-                                                    <div
-                                                        className={`h-full rounded-full ${topic.accuracy >= 70
+                                            </td>
+                                            <td className="py-4 px-4 text-center text-gray-400">
+                                                {topic.attempted}
+                                            </td>
+                                            <td className="py-4 px-4">
+                                                <div className="flex items-center justify-center gap-2">
+                                                    <div className="w-24 h-2 bg-white/10 rounded-full overflow-hidden">
+                                                        <div
+                                                            className={`h-full rounded-full ${topic.accuracy >= 70
                                                                 ? 'bg-emerald-500'
                                                                 : topic.accuracy >= 50
                                                                     ? 'bg-amber-500'
                                                                     : 'bg-red-500'
-                                                            }`}
-                                                        style={{ width: `${topic.accuracy}%` }}
-                                                    />
+                                                                }`}
+                                                            style={{ width: `${topic.accuracy}%` }}
+                                                        />
+                                                    </div>
+                                                    <span className="text-sm font-medium text-gray-300 w-12">
+                                                        {topic.accuracy}%
+                                                    </span>
                                                 </div>
-                                                <span className="text-sm font-medium text-slate-700 w-12">
-                                                    {topic.accuracy}%
-                                                </span>
-                                            </div>
-                                        </td>
-                                        <td className="py-4 px-4 text-center">
-                                            <Badge
-                                                variant={
-                                                    topic.accuracy >= 70
-                                                        ? 'success'
-                                                        : topic.accuracy >= 50
-                                                            ? 'warning'
-                                                            : 'danger'
-                                                }
-                                            >
-                                                {topic.accuracy >= 70 ? 'Strong' : topic.accuracy >= 50 ? 'Average' : 'Weak'}
-                                            </Badge>
-                                        </td>
-                                        <td className="py-4 px-4 text-right">
-                                            <Link href="/practice">
-                                                <Button variant="ghost" size="sm">
-                                                    Practice
-                                                </Button>
-                                            </Link>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </CardContent>
-            </Card>
+                                            </td>
+                                            <td className="py-4 px-4 text-center">
+                                                <Badge
+                                                    variant={
+                                                        topic.accuracy >= 70
+                                                            ? 'success'
+                                                            : topic.accuracy >= 50
+                                                                ? 'warning'
+                                                                : 'danger'
+                                                    }
+                                                >
+                                                    {topic.accuracy >= 70 ? 'Strong' : topic.accuracy >= 50 ? 'Average' : 'Weak'}
+                                                </Badge>
+                                            </td>
+                                            <td className="py-4 px-4 text-right">
+                                                <Link href="/practice">
+                                                    <Button variant="ghost" size="sm" className="hover:bg-white/10 hover:text-white">
+                                                        Practice
+                                                    </Button>
+                                                </Link>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </CardContent>
+                </Card>
 
-            {/* Difficulty Breakdown */}
-            <Card className="mt-8">
-                <CardHeader>
-                    <CardTitle className="text-base font-medium">Performance by Difficulty</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <div className="grid sm:grid-cols-3 gap-4">
-                        {data.difficultyPerformance.map((diff) => (
-                            <div
-                                key={diff.difficulty}
-                                className={`p-4 rounded-lg ${diff.difficulty === 'EASY'
-                                        ? 'bg-emerald-50'
+                {/* Difficulty Breakdown */}
+                <Card className="mt-8 border-white/10 bg-white/5 backdrop-blur-md">
+                    <CardHeader>
+                        <CardTitle className="text-base font-medium text-white">Performance by Difficulty</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="grid sm:grid-cols-3 gap-4">
+                            {data.difficultyPerformance.map((diff) => (
+                                <div
+                                    key={diff.difficulty}
+                                    className={`p-4 rounded-xl border border-white/5 ${diff.difficulty === 'EASY'
+                                        ? 'bg-emerald-500/10'
                                         : diff.difficulty === 'MEDIUM'
-                                            ? 'bg-amber-50'
-                                            : 'bg-red-50'
-                                    }`}
-                            >
-                                <div className="flex items-center justify-between mb-2">
-                                    <span className={`font-medium ${diff.difficulty === 'EASY'
-                                            ? 'text-emerald-700'
+                                            ? 'bg-amber-500/10'
+                                            : 'bg-red-500/10'
+                                        }`}
+                                >
+                                    <div className="flex items-center justify-between mb-2">
+                                        <span className={`font-medium ${diff.difficulty === 'EASY'
+                                            ? 'text-emerald-400'
                                             : diff.difficulty === 'MEDIUM'
-                                                ? 'text-amber-700'
-                                                : 'text-red-700'
-                                        }`}>
-                                        {diff.difficulty}
-                                    </span>
-                                    <span className="text-sm text-slate-500">
-                                        {diff.attempted} attempts
-                                    </span>
-                                </div>
-                                <div className="text-2xl font-bold text-slate-900">
-                                    {diff.accuracy}%
-                                </div>
-                                <div className="mt-2 h-2 bg-white rounded-full overflow-hidden">
-                                    <div
-                                        className={`h-full rounded-full ${diff.difficulty === 'EASY'
+                                                ? 'text-amber-400'
+                                                : 'text-red-400'
+                                            }`}>
+                                            {diff.difficulty}
+                                        </span>
+                                        <span className="text-sm text-gray-400">
+                                            {diff.attempted} attempts
+                                        </span>
+                                    </div>
+                                    <div className="text-2xl font-bold text-white">
+                                        {diff.accuracy}%
+                                    </div>
+                                    <div className="mt-2 h-2 bg-white/10 rounded-full overflow-hidden">
+                                        <div
+                                            className={`h-full rounded-full ${diff.difficulty === 'EASY'
                                                 ? 'bg-emerald-500'
                                                 : diff.difficulty === 'MEDIUM'
                                                     ? 'bg-amber-500'
                                                     : 'bg-red-500'
-                                            }`}
-                                        style={{ width: `${diff.accuracy}%` }}
-                                    />
+                                                }`}
+                                            style={{ width: `${diff.accuracy}%` }}
+                                        />
+                                    </div>
                                 </div>
-                            </div>
-                        ))}
-                    </div>
-                </CardContent>
-            </Card>
+                            ))}
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
         </div>
     )
 }

@@ -1,10 +1,19 @@
 import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
 import './globals.css'
 import { Providers } from '@/components/Providers'
-import { Navbar } from '@/components/Navbar'
+import Navbar from '@/components/Navbar'
+import { Cormorant_Garamond, Dancing_Script } from 'next/font/google'
 
-const inter = Inter({ subsets: ['latin'] })
+const cormorant = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-cormorant',
+})
+
+const dancingScript = Dancing_Script({
+  subsets: ['latin'],
+  variable: '--font-dancing',
+})
 
 export const metadata: Metadata = {
   title: 'PlacePrep - Placement Preparation Platform',
@@ -17,13 +26,11 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en">
-      <body className={inter.className}>
+    <html lang="en" className={`${cormorant.variable} ${dancingScript.variable}`}>
+      <body className="bg-[#09090b] text-white min-h-screen antialiased">
         <Providers>
-          <div className="min-h-screen bg-neutral-50">
-            <Navbar />
-            <main>{children}</main>
-          </div>
+          <Navbar />
+          <main>{children}</main>
         </Providers>
       </body>
     </html>

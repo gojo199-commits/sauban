@@ -117,7 +117,7 @@ export default function CandidatesPage({ params }: { params: Promise<{ jobId: st
     return (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
             <Link
-                href="/dashboard"
+                href="/company-dashboard"
                 className="inline-flex items-center text-sm text-slate-600 hover:text-slate-900 mb-6"
             >
                 <ArrowLeft className="mr-2 h-4 w-4" />
@@ -239,12 +239,12 @@ export default function CandidatesPage({ params }: { params: Promise<{ jobId: st
                                         >
                                             <td className="py-4 px-6">
                                                 <span className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold ${index === 0
-                                                        ? 'bg-amber-100 text-amber-700'
-                                                        : index === 1
-                                                            ? 'bg-slate-200 text-slate-700'
-                                                            : index === 2
-                                                                ? 'bg-orange-100 text-orange-700'
-                                                                : 'bg-slate-100 text-slate-600'
+                                                    ? 'bg-amber-100 text-amber-700'
+                                                    : index === 1
+                                                        ? 'bg-slate-200 text-slate-700'
+                                                        : index === 2
+                                                            ? 'bg-orange-100 text-orange-700'
+                                                            : 'bg-slate-100 text-slate-600'
                                                     }`}>
                                                     #{index + 1}
                                                 </span>
@@ -268,8 +268,8 @@ export default function CandidatesPage({ params }: { params: Promise<{ jobId: st
                                             </td>
                                             <td className="py-4 px-6 text-center">
                                                 <span className={`font-semibold ${(candidate.student.cgpa || 0) >= data.job.minCGPA
-                                                        ? 'text-emerald-600'
-                                                        : 'text-amber-600'
+                                                    ? 'text-emerald-600'
+                                                    : 'text-amber-600'
                                                     }`}>
                                                     {candidate.student.cgpa?.toFixed(1) || 'N/A'}
                                                 </span>

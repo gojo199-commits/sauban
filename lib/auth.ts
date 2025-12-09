@@ -1,11 +1,9 @@
 import NextAuth from 'next-auth'
 import Credentials from 'next-auth/providers/credentials'
-import { PrismaAdapter } from '@auth/prisma-adapter'
 import bcrypt from 'bcrypt'
 import { prisma } from './prisma'
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
-    adapter: PrismaAdapter(prisma),
     session: { strategy: 'jwt' },
     pages: {
         signIn: '/login',
@@ -55,7 +53,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                         id: company.id,
                         email: company.email,
                         name: company.name,
-                        role: 'COMPANY' as const,
+                        role: 'COMPANY',
                     }
                 }
 
