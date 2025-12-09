@@ -280,8 +280,8 @@ export default function PracticePage() {
                                 <span className="text-sm text-gray-400">{question.topic.name}</span>
                                 <Badge
                                     variant={
-                                        question.difficulty === 'EASY' ? 'default' :
-                                            question.difficulty === 'MEDIUM' ? 'secondary' : 'destructive'
+                                        question.difficulty === 'EASY' ? 'success' :
+                                            question.difficulty === 'MEDIUM' ? 'warning' : 'danger'
                                     }
                                 >
                                     {question.difficulty}
