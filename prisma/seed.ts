@@ -87,7 +87,7 @@ async function main() {
             prisma.question.create({
                 data: {
                     content: q.content,
-                    options: JSON.stringify(q.options),
+                    options: q.options,
                     correctAnswer: q.correctAnswer,
                     explanation: q.explanation,
                     difficulty: q.difficulty as 'EASY' | 'MEDIUM' | 'HARD',
@@ -101,11 +101,11 @@ async function main() {
     // Create Students
     const hashedPassword = await bcrypt.hash('student123', 10)
     const students = await Promise.all([
-        prisma.user.create({ data: { email: 'rahul@example.com', password: hashedPassword, name: 'Rahul Sharma', role: 'STUDENT', rollNumber: 'CS2021001', cgpa: 9.2, branch: 'Computer Science', graduationYear: 2025, skills: JSON.stringify(['React', 'Node.js', 'Python']) } }),
-        prisma.user.create({ data: { email: 'priya@example.com', password: hashedPassword, name: 'Priya Patel', role: 'STUDENT', rollNumber: 'IT2021002', cgpa: 8.5, branch: 'Information Technology', graduationYear: 2025, skills: JSON.stringify(['Java', 'Spring Boot', 'MySQL']) } }),
-        prisma.user.create({ data: { email: 'amit@example.com', password: hashedPassword, name: 'Amit Kumar', role: 'STUDENT', rollNumber: 'CS2021003', cgpa: 7.8, branch: 'Computer Science', graduationYear: 2025, skills: JSON.stringify(['Python', 'Django', 'PostgreSQL']) } }),
-        prisma.user.create({ data: { email: 'sneha@example.com', password: hashedPassword, name: 'Sneha Gupta', role: 'STUDENT', rollNumber: 'ECE2021004', cgpa: 9.0, branch: 'Electronics', graduationYear: 2025, skills: JSON.stringify(['JavaScript', 'React', 'MongoDB']) } }),
-        prisma.user.create({ data: { email: 'vikram@example.com', password: hashedPassword, name: 'Vikram Singh', role: 'STUDENT', rollNumber: 'CS2021005', cgpa: 8.2, branch: 'Computer Science', graduationYear: 2025, skills: JSON.stringify(['C++', 'DSA', 'Algorithms']) } }),
+        prisma.user.create({ data: { email: 'rahul@example.com', password: hashedPassword, name: 'Rahul Sharma', role: 'STUDENT', rollNumber: 'CS2021001', cgpa: 9.2, branch: 'Computer Science', graduationYear: 2025, skills: ['React', 'Node.js', 'Python'] } }),
+        prisma.user.create({ data: { email: 'priya@example.com', password: hashedPassword, name: 'Priya Patel', role: 'STUDENT', rollNumber: 'IT2021002', cgpa: 8.5, branch: 'Information Technology', graduationYear: 2025, skills: ['Java', 'Spring Boot', 'MySQL'] } }),
+        prisma.user.create({ data: { email: 'amit@example.com', password: hashedPassword, name: 'Amit Kumar', role: 'STUDENT', rollNumber: 'CS2021003', cgpa: 7.8, branch: 'Computer Science', graduationYear: 2025, skills: ['Python', 'Django', 'PostgreSQL'] } }),
+        prisma.user.create({ data: { email: 'sneha@example.com', password: hashedPassword, name: 'Sneha Gupta', role: 'STUDENT', rollNumber: 'ECE2021004', cgpa: 9.0, branch: 'Electronics', graduationYear: 2025, skills: ['JavaScript', 'React', 'MongoDB'] } }),
+        prisma.user.create({ data: { email: 'vikram@example.com', password: hashedPassword, name: 'Vikram Singh', role: 'STUDENT', rollNumber: 'CS2021005', cgpa: 8.2, branch: 'Computer Science', graduationYear: 2025, skills: ['C++', 'DSA', 'Algorithms'] } }),
     ])
     console.log(`✅ Created ${students.length} students (password: student123)`)
 
@@ -120,10 +120,10 @@ async function main() {
 
     // Create Jobs
     const jobs = await Promise.all([
-        prisma.jobPosting.create({ data: { companyId: companies[0].id, title: 'Frontend Developer', description: 'React developer needed', requiredSkills: JSON.stringify(['React', 'JavaScript', 'CSS']), minCGPA: 7.5, salary: '₹12 LPA', location: 'Bangalore' } }),
-        prisma.jobPosting.create({ data: { companyId: companies[0].id, title: 'Backend Developer', description: 'Node.js developer', requiredSkills: JSON.stringify(['Node.js', 'MongoDB', 'Express']), minCGPA: 8.0, salary: '₹15 LPA', location: 'Hyderabad' } }),
-        prisma.jobPosting.create({ data: { companyId: companies[1].id, title: 'Full Stack Developer', description: 'Full stack role', requiredSkills: JSON.stringify(['React', 'Node.js', 'PostgreSQL']), minCGPA: 8.5, salary: '₹18 LPA', location: 'Mumbai' } }),
-        prisma.jobPosting.create({ data: { companyId: companies[2].id, title: 'Data Engineer', description: 'Data pipelines', requiredSkills: JSON.stringify(['Python', 'SQL', 'Spark']), minCGPA: 8.0, salary: '₹14 LPA', location: 'Pune' } }),
+        prisma.jobPosting.create({ data: { companyId: companies[0].id, title: 'Frontend Developer', description: 'React developer needed', requiredSkills: ['React', 'JavaScript', 'CSS'], minCGPA: 7.5, salary: '₹12 LPA', location: 'Bangalore' } }),
+        prisma.jobPosting.create({ data: { companyId: companies[0].id, title: 'Backend Developer', description: 'Node.js developer', requiredSkills: ['Node.js', 'MongoDB', 'Express'], minCGPA: 8.0, salary: '₹15 LPA', location: 'Hyderabad' } }),
+        prisma.jobPosting.create({ data: { companyId: companies[1].id, title: 'Full Stack Developer', description: 'Full stack role', requiredSkills: ['React', 'Node.js', 'PostgreSQL'], minCGPA: 8.5, salary: '₹18 LPA', location: 'Mumbai' } }),
+        prisma.jobPosting.create({ data: { companyId: companies[2].id, title: 'Data Engineer', description: 'Data pipelines', requiredSkills: ['Python', 'SQL', 'Spark'], minCGPA: 8.0, salary: '₹14 LPA', location: 'Pune' } }),
     ])
     console.log(`✅ Created ${jobs.length} job postings`)
 

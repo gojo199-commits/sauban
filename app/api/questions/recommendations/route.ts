@@ -49,7 +49,7 @@ export async function GET(request: NextRequest) {
         const attemptedQuestionIds = attempts.map(a => a.questionId)
 
         // Get recommended questions
-        let recommendations = []
+        let recommendations: any[] = []
 
         if (weakTopicIds.length > 0) {
             // Prioritize questions from weak topics
