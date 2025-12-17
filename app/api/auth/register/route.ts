@@ -8,10 +8,10 @@ const studentSchema = z.object({
     password: z.string().min(6),
     name: z.string().min(2),
     role: z.literal('STUDENT'),
-    rollNumber: z.string().optional(),
-    cgpa: z.number().min(0).max(10).optional(),
-    branch: z.string().optional(),
-    graduationYear: z.number().optional(),
+    rollNumber: z.string().optional().nullable(),
+    cgpa: z.number().min(0).max(10).optional().nullable(),
+    branch: z.string().optional().nullable(),
+    graduationYear: z.number().optional().nullable(),
     skills: z.array(z.string()).optional(),
 })
 
