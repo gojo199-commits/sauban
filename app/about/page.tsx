@@ -42,7 +42,7 @@ export default function AboutPage() {
                             <span style={{ color: '#1E2A4A', fontFamily: 'Georgia, serif', textShadow: '0 0 20px rgba(30, 42, 74, 0.8), 0 0 40px rgba(30, 42, 74, 0.5)' }}>Career Success</span>
                         </h1>
                         <p className="text-white max-w-2xl mx-auto text-lg px-6 py-3 rounded-2xl bg-black/50 backdrop-blur-sm">
-                            PlacePrep is dedicated to helping students achieve their career goals through comprehensive placement preparation.
+                            naaya is dedicated to helping students achieve their career goals through comprehensive placement preparation.
                         </p>
                     </div>
 
@@ -73,7 +73,7 @@ export default function AboutPage() {
                                     key={i}
                                     className="p-8 rounded-3xl border border-white/10 bg-black/40 backdrop-blur-xl hover:border-white/20 transition-all group"
                                 >
-                                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-500 to-teal-500 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                                         <item.icon className="w-7 h-7 text-white" />
                                     </div>
                                     <h3 className="text-xl font-bold text-white mb-4">{item.name}</h3>
@@ -90,7 +90,7 @@ export default function AboutPage() {
                         </h2>
                         <div className="p-8 rounded-3xl border border-white/10 bg-black/40 backdrop-blur-xl">
                             <p className="text-gray-300 leading-relaxed text-lg mb-6">
-                                PlacePrep was born from a simple observation: too many talented students were struggling with placement preparation due to lack of structured guidance and resources.
+                                naaya was born from a simple observation: too many talented students were struggling with placement preparation due to lack of structured guidance and resources.
                             </p>
                             <p className="text-gray-300 leading-relaxed text-lg mb-6">
                                 We set out to build a comprehensive platform that combines AI-powered mock interviews, curated coding challenges, and personalized learning paths to help every student succeed.
@@ -107,7 +107,7 @@ export default function AboutPage() {
                             href="/register"
                             className="inline-flex items-center gap-2 px-8 py-4 bg-white text-black rounded-full font-semibold text-lg hover:bg-gray-100 transition-all hover:scale-105"
                         >
-                            Join PlacePrep Today
+                            Join naaya Today
                             <Sparkles className="w-5 h-5" />
                         </Link>
                     </div>

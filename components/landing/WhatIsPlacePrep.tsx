@@ -83,7 +83,7 @@ export default function WhatIsPlacePrep() {
                                 fontFamily: 'system-ui, -apple-system, sans-serif',
                                 fontWeight: 600,
                                 letterSpacing: '0.05em',
-                            }}>Why PlacePrep?</span>
+                            }}>Why naaya?</span>
                         </div>
                     </div>
                     {/* Main heading - outlines with subtle glow */}
@@ -98,11 +98,11 @@ export default function WhatIsPlacePrep() {
                             }}>Your Ultimate</span>
                             <br />
                             <span style={{
-                                color: '#ffc107',
+                                color: '#00bcd4',
                                 fontFamily: 'var(--font-dancing), cursive',
                                 fontStyle: 'italic',
                                 fontWeight: 400,
-                                textShadow: '0 0 20px rgba(255, 193, 7, 0.6), 0 0 40px rgba(255, 193, 7, 0.4)',
+                                textShadow: '0 0 20px rgba(0, 188, 212, 0.6), 0 0 40px rgba(0, 188, 212, 0.4)',
                             }}>Placement Partner</span>
                         </h2>
                     </div>
@@ -120,7 +120,7 @@ export default function WhatIsPlacePrep() {
                                 fontWeight: 500,
                             }}
                         >
-                            PlacePrep is an AI-powered placement preparation platform designed to help engineering students
+                            naaya is an AI-powered placement preparation platform designed to help engineering students
                             crack interviews at top tech companies. We combine cutting-edge technology with proven strategies
                             to give you the best chance at landing your dream job.
                         </p>
@@ -139,8 +139,8 @@ export default function WhatIsPlacePrep() {
                         >
                             <div className="text-xl md:text-2xl font-bold mb-1"
                                 style={{
-                                    color: '#ffc107',
-                                    textShadow: '0 0 20px rgba(255, 193, 7, 0.6), 0 0 40px rgba(255, 193, 7, 0.4)',
+                                    color: '#00bcd4',
+                                    textShadow: '0 0 20px rgba(0, 188, 212, 0.6), 0 0 40px rgba(0, 188, 212, 0.4)',
                                     fontFamily: 'var(--font-dancing), cursive',
                                     fontStyle: 'italic',
                                 }}
@@ -239,7 +239,7 @@ export default function WhatIsPlacePrep() {
                                     textShadow: '0 2px 10px rgba(222, 184, 135, 0.3)',
                                 }}
                             >
-                                How PlacePrep Benefits You
+                                How naaya Benefits You
                             </h3>
                         </div>
                     </div>

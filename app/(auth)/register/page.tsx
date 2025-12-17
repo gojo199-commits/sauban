@@ -50,19 +50,19 @@ export default function RegisterPage() {
         <div className="min-h-screen flex items-center justify-center px-4 py-12 relative overflow-hidden bg-background">
             {/* Background Effects */}
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full z-0 pointer-events-none">
-                <div className="absolute top-20 right-20 w-72 h-72 bg-purple-500/30 rounded-full mix-blend-screen filter blur-[100px] animate-blob" />
-                <div className="absolute bottom-20 left-20 w-72 h-72 bg-indigo-500/30 rounded-full mix-blend-screen filter blur-[100px] animate-blob animation-delay-2000" />
+                <div className="absolute top-20 right-20 w-72 h-72 bg-cyan-500/30 rounded-full mix-blend-screen filter blur-[100px] animate-blob" />
+                <div className="absolute bottom-20 left-20 w-72 h-72 bg-teal-500/30 rounded-full mix-blend-screen filter blur-[100px] animate-blob animation-delay-2000" />
                 <div className="absolute inset-0 bg-[url('/noise.png')] opacity-20 brightness-100 contrast-150" />
             </div>
 
             <div className="w-full max-w-md relative z-10">
                 <div className="text-center mb-8">
                     <Link href="/" className="inline-flex items-center gap-2 group">
-                        <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-500 to-indigo-500 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-teal-500 flex items-center justify-center group-hover:scale-110 transition-transform">
                             <Sparkles className="w-6 h-6 text-white" />
                         </div>
                         <span className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-white/70">
-                            PlacePrep
+                            naaya
                         </span>
                     </Link>
                 </div>
@@ -78,8 +78,8 @@ export default function RegisterPage() {
                                 type="button"
                                 onClick={() => setRole('STUDENT')}
                                 className={`py-2 text-sm font-medium rounded-lg transition-all ${role === 'STUDENT'
-                                        ? 'bg-primary text-primary-foreground shadow-lg'
-                                        : 'text-muted-foreground hover:text-foreground'
+                                    ? 'bg-primary text-primary-foreground shadow-lg'
+                                    : 'text-muted-foreground hover:text-foreground'
                                     }`}
                             >
                                 Student
@@ -88,8 +88,8 @@ export default function RegisterPage() {
                                 type="button"
                                 onClick={() => setRole('COMPANY')}
                                 className={`py-2 text-sm font-medium rounded-lg transition-all ${role === 'COMPANY'
-                                        ? 'bg-primary text-primary-foreground shadow-lg'
-                                        : 'text-muted-foreground hover:text-foreground'
+                                    ? 'bg-primary text-primary-foreground shadow-lg'
+                                    : 'text-muted-foreground hover:text-foreground'
                                     }`}
                             >
                                 Company

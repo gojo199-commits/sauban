@@ -144,40 +144,32 @@ export default function AnimatedHero() {
                     ref={whereRef}
                     className="inline-block opacity-0"
                     style={{
-                        color: '#0d1b2a',
+                        color: '#ffffff',
                         fontFamily: 'var(--font-cormorant), Georgia, serif',
                         fontWeight: 700,
                         letterSpacing: '0.02em',
-                        textShadow: '0 0 20px rgba(13, 27, 42, 0.6), 0 0 40px rgba(13, 27, 42, 0.4)'
+                        textShadow: '0 0 30px rgba(255, 255, 255, 1), 0 0 60px rgba(0, 212, 255, 0.8), 0 0 90px rgba(0, 212, 255, 0.6), 0 0 120px rgba(255, 215, 0, 0.4)'
                     }}
                 >
-                    Where{' '}
+                    Rise{' '}
                 </span>
                 <span
                     ref={careersRef}
                     className="inline-block opacity-0"
                     style={{
-                        color: '#ffc107',
+                        color: '#00f5ff',
                         fontFamily: 'var(--font-dancing), cursive',
                         fontStyle: 'italic',
                         fontWeight: 400,
-                        textShadow: '0 0 20px rgba(255, 193, 7, 0.6), 0 0 40px rgba(255, 193, 7, 0.4)'
+                        textShadow: '0 0 30px rgba(0, 245, 255, 1), 0 0 60px rgba(255, 215, 0, 0.8), 0 0 90px rgba(255, 100, 255, 0.6), 0 0 120px rgba(0, 245, 255, 0.4)'
                     }}
                 >
-                    Careers{' '}
+                    Professionally
                 </span>
                 <span
                     ref={ascendRef}
-                    className="inline-block opacity-0"
-                    style={{
-                        color: '#0d1b2a',
-                        fontFamily: 'var(--font-cormorant), Georgia, serif',
-                        fontWeight: 700,
-                        letterSpacing: '0.02em',
-                        textShadow: '0 0 20px rgba(13, 27, 42, 0.6), 0 0 40px rgba(13, 27, 42, 0.4)'
-                    }}
+                    className="hidden"
                 >
-                    Ascend
                 </span>
             </h1>
 

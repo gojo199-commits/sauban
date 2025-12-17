@@ -16,7 +16,7 @@ const dancingScript = Dancing_Script({
 })
 
 export const metadata: Metadata = {
-  title: 'PlacePrep - Placement Preparation Platform',
+  title: 'naaya - Placement Preparation Platform',
   description: 'Prepare for placements with practice questions, performance analytics, and smart job matching',
 }
 

@@ -21,7 +21,7 @@ export default function About() {
                         Built for <span className="text-gradient-primary">Success</span>
                     </h2>
                     <p className="text-gray-400 max-w-2xl text-lg">
-                        PlacePrep is the ultimate platform designed to help students and job seekers ace their placement interviews. We combine AI-powered practice with curated content to maximize your chances of landing your dream job.
+                        naaya is the ultimate platform designed to help students and job seekers ace their placement interviews. We combine AI-powered practice with curated content to maximize your chances of landing your dream job.
                     </p>
                 </div>
 
@@ -31,8 +31,8 @@ export default function About() {
                             key={i}
                             className="border-white/10 bg-white/5 backdrop-blur-sm p-6 text-center hover:bg-white/10 transition-all"
                         >
-                            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500/20 to-purple-500/20 flex items-center justify-center mx-auto mb-4 border border-white/10">
-                                <stat.icon className="w-6 h-6 text-indigo-400" />
+                            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-500/20 to-teal-500/20 flex items-center justify-center mx-auto mb-4 border border-white/10">
+                                <stat.icon className="w-6 h-6 text-cyan-400" />
                             </div>
                             <div className="text-2xl md:text-3xl font-bold text-white mb-1">
                                 {stat.value}

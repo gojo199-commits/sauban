@@ -39,14 +39,14 @@ export default function Navbar() {
                 <div className="flex items-center justify-between h-20">
                     {/* Logo */}
                     <Link href="/" className="flex items-center gap-3 group">
-                        <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-600 via-yellow-600 to-amber-700 flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg" style={{ boxShadow: '0 0 20px rgba(201, 169, 98, 0.4)' }}>
+                        <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-600 via-teal-600 to-cyan-700 flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg" style={{ boxShadow: '0 0 20px rgba(0, 188, 212, 0.4)' }}>
                             <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
                                 <circle cx="12" cy="12" r="10" />
                                 <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="currentColor" />
                             </svg>
                         </div>
-                        <span className="text-2xl font-bold tracking-wide" style={{ fontFamily: 'var(--font-dancing), cursive', color: '#ffc107', textShadow: '0 0 20px rgba(255, 193, 7, 0.6), 0 0 40px rgba(255, 193, 7, 0.3)', letterSpacing: '1px' }}>
-                            PlacePrep
+                        <span className="text-2xl font-bold tracking-wide" style={{ fontFamily: 'var(--font-dancing), cursive', color: '#00bcd4', textShadow: '0 0 20px rgba(0, 188, 212, 0.6), 0 0 40px rgba(0, 188, 212, 0.3)', letterSpacing: '1px' }}>
+                            naaya
                         </span>
                     </Link>
 

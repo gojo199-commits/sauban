@@ -1,0 +1,37 @@
+{
+	"folders": [
+		{
+			"path": "../.agent"
+		},
+		{
+			"path": "../.next"
+		},
+		{
+			"path": "."
+		},
+		{
+			"path": "../components"
+		},
+		{
+			"path": "../config"
+		},
+		{
+			"path": "../hooks"
+		},
+		{
+			"path": "../lib"
+		},
+		{
+			"path": "../node_modules"
+		},
+		{
+			"path": "../prisma"
+		},
+		{
+			"path": "../public"
+		},
+		{
+			"path": "../types"
+		}
+	]
+}

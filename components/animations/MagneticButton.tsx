@@ -126,8 +126,8 @@ export default function MagneticButton() {
                     </div>
                 )}
 
-                <span style={{ fontFamily: 'sans-serif', fontWeight: 500 }}>Let's </span>
-                <span style={{ fontFamily: 'var(--font-cormorant), Georgia, serif', fontWeight: 600, fontStyle: 'italic', letterSpacing: '0.03em' }}>Ascend</span>
+                <span style={{ fontFamily: 'sans-serif', fontWeight: 500 }}>Unlock Your </span>
+                <span style={{ fontFamily: 'var(--font-cormorant), Georgia, serif', fontWeight: 600, fontStyle: 'italic', letterSpacing: '0.03em' }}>Potential</span>
 
                 <motion.span
                     animate={{ x: isHovered ? 5 : 0 }}
