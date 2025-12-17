@@ -13,7 +13,8 @@ type RevealDirection =
     | 'zoom-in'
     | 'zoom-out'
     | 'rotate-in'
-    | 'slide-diagonal';
+    | 'slide-diagonal'
+    | 'book-enter';
 
 interface ScrollRevealProps {
     children: ReactNode;
@@ -34,7 +35,7 @@ export default function ScrollReveal({
         amount: ANIMATION_CONFIG.scroll.sectionRevealThreshold
     });
 
-    const directionOffset: Record<RevealDirection, { x: number; y: number; scale: number; rotate: number }> = {
+    const directionOffset: Record<RevealDirection, { x: number; y: number; scale: number; rotate: number; rotateY?: number }> = {
         up: { y: 50, x: 0, scale: 1, rotate: 0 },
         down: { y: -50, x: 0, scale: 1, rotate: 0 },
         left: { x: 50, y: 0, scale: 1, rotate: 0 },
