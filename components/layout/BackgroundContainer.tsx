@@ -9,8 +9,19 @@ interface BackgroundContainerProps {
 export default function BackgroundContainer({ children }: BackgroundContainerProps) {
     return (
         <div className="relative min-h-screen">
-            {/* Background is inherited from body (bg-main.jpg in globals.css) */}
-            {/* This container is transparent to preserve your original background */}
+            {/* Video Background */}
+            <video
+                autoPlay
+                muted
+                loop
+                playsInline
+                className="fixed top-0 left-0 w-full h-full object-cover -z-20 pointer-events-none"
+            >
+                <source src="/bg-video.mp4.mp4" type="video/mp4" />
+            </video>
+
+            {/* Dark Overlay to ensure content readability */}
+            <div className="fixed top-0 left-0 w-full h-full bg-black/50 -z-10 pointer-events-none" />
 
             {/* Animation overlays and content */}
             <div className="relative z-10">
